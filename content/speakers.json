@@ -22,5 +22,13 @@
     "url": "",
     "image": "borkar.jpg",
     "bio": "Biography to be announced."
+  },
+  {
+    "name": "Dylan Foster",
+    "role": "Plenary speaker",
+    "affiliation": "University of California, Berkley",
+    "url": "",
+    "image": "dylan.png",
+    "bio": "Biography to be announced."
   }
 ]

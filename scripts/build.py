@@ -117,10 +117,9 @@ def page(site, title, body, active):
   <title>{html.escape(site['short_name'])} {html.escape(site['year'])} — {html.escape(title)}</title>
   <script>
     (() => {{
-      const requested = new URLSearchParams(location.search).get('theme');
       let saved = null;
       try {{ saved = localStorage.getItem('lidsconf-theme'); }} catch (_) {{}}
-      const theme = ['light', 'dark'].includes(requested) ? requested : (saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+      const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.dataset.theme = theme;
     }})();
   </script>
@@ -143,23 +142,16 @@ def page(site, title, body, active):
       document.documentElement.dataset.theme = theme;
       button.textContent = theme === 'dark' ? '☀' : '☾';
       button.setAttribute('aria-pressed', String(theme === 'dark'));
-      document.querySelectorAll('a[href]').forEach((link) => {{
-        const raw = link.getAttribute('href');
-        if (!raw || /^(https?:|mailto:|#)/.test(raw)) return;
-        const url = new URL(raw, location.href);
-        if (url.pathname.endsWith('.html')) {{
-          url.searchParams.set('theme', theme);
-          link.href = url.href;
-        }}
-      }});
     }};
     applyTheme(document.documentElement.dataset.theme);
+    const currentUrl = new URL(location.href);
+    if (currentUrl.searchParams.has('theme')) {{
+      currentUrl.searchParams.delete('theme');
+      history.replaceState(null, '', currentUrl);
+    }}
     button.addEventListener('click', () => {{
       const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       applyTheme(theme);
-      const currentUrl = new URL(location.href);
-      currentUrl.searchParams.set('theme', theme);
-      history.replaceState(null, '', currentUrl);
       try {{ localStorage.setItem(themeKey, theme); }} catch (_) {{}}
     }});
     window.addEventListener('storage', (event) => {{

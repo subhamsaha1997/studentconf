@@ -157,6 +157,9 @@ def page(site, title, body, active):
     button.addEventListener('click', () => {{
       const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       applyTheme(theme);
+      const currentUrl = new URL(location.href);
+      currentUrl.searchParams.set('theme', theme);
+      history.replaceState(null, '', currentUrl);
       try {{ localStorage.setItem(themeKey, theme); }} catch (_) {{}}
     }});
     window.addEventListener('storage', (event) => {{

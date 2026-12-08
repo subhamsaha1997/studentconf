@@ -26,8 +26,8 @@
   },
   {
     "speaker": "Vivek Borkar",
-    "title": "Third plenary talk title",
-    "abstract": "The plenary abstract will be posted after the program is finalized."
+    "title": "Some curious phenomena in high dimensional machine learning",
+    "abstract": "This talk will recall some curious phenomena reported in machine learning, such as double descent, grokking, collapse, memorization, implicit bias, etc. and explain the mathematical underpinnings thereof from an algorithmic viewpoint (as opposed to the physics view)."
   },
   {
     "speaker": "Dylan Foster",

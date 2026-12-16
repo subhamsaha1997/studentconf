@@ -55,9 +55,9 @@ def load_program():
             f"program.csv is missing columns: {', '.join(sorted(missing))}"
         )
     for number, row in enumerate(rows, 2):
-        if row["kind"] not in {"talk", "plenary", "event"}:
+        if row["kind"] not in {"talk", "plenary", "panel", "event"}:
             raise ValueError(
-                f"program.csv row {number}: kind must be talk, plenary, or event"
+                f"program.csv row {number}: kind must be talk, plenary, panel, or event"
             )
         if not row["day"] or not row["session"] or not row["start"]:
             raise ValueError(
@@ -102,6 +102,7 @@ def page(site, title, body, active):
         ("index.html", "Home"),
         ("program.html", "Program"),
         ("plenary-talks.html", "Plenary Talks"),
+        ("panel-discussion.html", "Panel Discussion"),
         ("abstracts.html", "Student Talks"),
     ]
     links = "".join(
@@ -260,6 +261,41 @@ def grouped(rows):
     return result
 
 
+def panel_discussion(site, rows):
+    panel = read_json("panel.json")
+    schedule = []
+    for row in rows:
+        if row["kind"] == "panel":
+            time = f"{row['start']}–{row['end']}" if row["end"] else row["start"]
+            schedule.append(f"<p>{html.escape(row['day'])} · {html.escape(time)}</p>")
+
+    topic = panel.get("topic")
+    description = panel.get("description")
+    moderator = panel.get("moderator")
+    panelists = panel.get("panelists", [])
+    topic_html = f"<h2>{html.escape(topic)}</h2>" if topic else ""
+    description_html = f'<p class="lead">{text(description)}</p>' if description else ""
+    moderator_html = f"<p><strong>Moderator:</strong> {html.escape(moderator)}</p>" if moderator else ""
+    panelists_html = ""
+    if panelists:
+        names = "".join(f"<li>{html.escape(name)}</li>" for name in panelists)
+        panelists_html = f"<h2>Panelists</h2><ul>{names}</ul>"
+    if not all((topic, moderator, panelists)):
+        panelists_html += '<p class="muted">More panel details will be announced.</p>'
+
+    body = f"""<div class="wrap">
+  <div class="eyebrow">Conference program</div>
+  <h1>Panel discussion</h1>
+  {"".join(schedule)}
+  {topic_html}
+  {description_html}
+  {moderator_html}
+  {panelists_html}
+  <p><a href="program.html">View the full schedule</a></p>
+</div>"""
+    return page(site, "Panel Discussion", body, "panel-discussion.html")
+
+
 def program(site, rows):
     days = []
     for day, sessions in grouped(rows).items():
@@ -288,6 +324,8 @@ def program(site, rows):
                 elif r["kind"] == "plenary":
                     target = f'plenary-talks.html#{anchor("plenary", r["speaker"])}'
                     details = f'<a href="{target}" aria-label="Read plenary details for {html.escape(r["speaker"], quote=True)}">{speaker}{title}</a>'
+                elif r["kind"] == "panel":
+                    details = f'<a href="panel-discussion.html">{speaker}{title or "Panel discussion"}</a>'
                 else:
                     details = speaker + title
                 items.append(f'<tr><td class="time">{time}</td><td>{details}</td></tr>')
@@ -375,6 +413,7 @@ def main():
         "index.html": home(site, speaker_list, organizers, news),
         "program.html": program(site, rows),
         "plenary-talks.html": talks(site, speakers, rows, talk_details),
+        "panel-discussion.html": panel_discussion(site, rows),
         "abstracts.html": abstracts(site, rows, talk_details),
     }
     for name, output in pages.items():

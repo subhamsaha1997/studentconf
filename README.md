@@ -21,14 +21,17 @@ No third-party Python packages or JavaScript build tools are required.
 | `speakers.json` | Plenary speakers' names, affiliations, biographies, photos |
 | `organizers.json` | Committee roster |
 | `announcements.json` | Homepage news items |
+| `panel.json` | Panel topic, description, moderator, and list of panelist names |
 | `program.csv` | Compact schedule: sessions, events, plenaries, and student talks |
 | `talks.json` | Abstracts, matched by speaker name and talk title |
 
 ### Program CSV conventions
 
-Each row has `day`, `session`, `start`, `end`, `kind`, `speaker`, and `title`. Reuse the same `session` name for rows belonging to a session. Use `kind=event` for breaks, panels, and meals; `kind=plenary` for plenary talks; and `kind=talk` for student talks. The program page intentionally shows only the schedule, speaker, and title. `talks.json` supplies each long-form abstract by matching its `speaker` and `title` exactly; the builder reports a clear error if one is missing or duplicated.
+Each row has `day`, `session`, `start`, `end`, `kind`, `speaker`, and `title`. Reuse the same `session` name for rows belonging to a session. Use `kind=event` for breaks and meals, `kind=panel` for the panel discussion, `kind=plenary` for plenary talks, and `kind=talk` for student talks. The program page intentionally shows only the schedule, speaker, and title. `talks.json` supplies each long-form abstract by matching its `speaker` and `title` exactly; the builder reports a clear error if one is missing or duplicated.
 
 Student talks in the generated schedule link directly to their abstracts; plenary entries link to their speaker details. Those links are generated automatically from the visible speaker name and title.
+
+The panel entry links to the Panel Discussion page, which reads its day and time from the schedule. Fill in `panel.json` as details are confirmed. Empty fields are omitted from the page.
 
 The light/dark preference persists site-wide. It is stored in the browser when available and is also carried through internal navigation, so it works when previewing the static files locally.
 

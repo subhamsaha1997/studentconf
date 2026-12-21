@@ -72,3 +72,26 @@ h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; line-height:1.18; color:
 [data-theme="dark"] .program .time { color:#d3cdc7; }
 [data-theme="dark"] .button { background:#b52e3f; color:#fff; }
 [data-theme="dark"] .button.secondary { background:transparent; color:var(--maroon); border-color:var(--maroon); }
+
+/* Compact daily schedule, with session labels inside the event rows. */
+.program-day { margin-top:24px; }
+.compact-program { table-layout:fixed; line-height:1.4; }
+.compact-program caption {
+  text-align:left; font:700 1.5rem/1.2 Georgia,serif;
+  color:var(--ink); padding:0 0 12px;
+}
+.compact-program th {
+  text-align:left; padding:6px 10px; background:var(--mist);
+  border-bottom:1px solid var(--line); font-weight:650;
+}
+.compact-program th:first-child { width:8rem; }
+.program.compact-program td { padding:8px 10px; overflow-wrap:anywhere; }
+.compact-program .schedule-session {
+  display:block; color:var(--maroon); font-size:.85rem;
+  font-weight:650; margin-bottom:2px;
+}
+.compact-program .talk-title { font-style:normal; }
+@media (max-width:480px) {
+  .compact-program th:first-child { width:7rem; }
+  .program.compact-program td, .compact-program th { padding:7px 5px; }
+}

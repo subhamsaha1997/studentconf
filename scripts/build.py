@@ -299,15 +299,12 @@ def panel_discussion(site, rows):
 def program(site, rows):
     days = []
     for day, sessions in grouped(rows).items():
-        blocks = []
+        items = []
         for session, entries in sessions.items():
-            items = [
-                f'<tr class="session-row"><td colspan="2">{html.escape(session)}</td></tr>'
-            ]
             for r in entries:
                 time = html.escape(r["start"] + (f"–{r['end']}" if r["end"] else ""))
                 speaker = (
-                    f'<strong>{html.escape(r["speaker"])}</strong><br>'
+                    f'<strong>{html.escape(r["speaker"])}</strong> — '
                     if r["speaker"]
                     else ""
                 )
@@ -328,15 +325,25 @@ def program(site, rows):
                     details = f'<a href="panel-discussion.html">{speaker}{title or "Panel discussion"}</a>'
                 else:
                     details = speaker + title
-                items.append(f'<tr><td class="time">{time}</td><td>{details}</td></tr>')
-            blocks.append('<table class="program">' + "".join(items) + "</table>")
+                session_label = (
+                    f'<span class="schedule-session">{html.escape(session)}</span>'
+                    if r is entries[0] else ""
+                )
+                items.append(
+                    f'<tr><td class="time">{time}</td><td>{session_label}{details}</td></tr>'
+                )
+        table = (
+            f'<table class="program compact-program"><caption>{html.escape(day)}</caption>'
+            '<thead><tr><th scope="col">Time</th><th scope="col">Event</th></tr></thead>'
+            '<tbody>' + "".join(items) + '</tbody></table>'
+        )
         days.append(
-            f'<section class="program-day"><h2>{html.escape(day)}</h2>{"".join(blocks)}</section>'
+            f'<section class="program-day">{table}</section>'
         )
     return page(
         site,
         "Program",
-        '<div class="wrap"><div class="eyebrow">Conference program</div><h1>Schedule</h1><p class="lead">Times and details are maintained in one program spreadsheet.</p>'
+        '<div class="wrap"><div class="eyebrow">Conference program</div><h1>Schedule</h1>'
         + "".join(days)
         + "</div>",
         "program.html",

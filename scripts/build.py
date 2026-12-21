@@ -132,11 +132,28 @@ def page(site, title, body, active):
 <body>
   <header class="site-header"><nav class="nav" aria-label="Primary navigation">
     <a class="brand" href="index.html"><img src="assets/images/lids-logo-maroon.png" alt="LIDS logo"><div>{html.escape(site['name'])}<br><span>{html.escape(site['year'])}</span></div></a>
-    <div class="links">{links}</div><button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light and dark theme"></button>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-links" hidden>Menu</button>
+    <div class="links" id="primary-links">{links}</div><button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light and dark theme"></button>
   </nav></header>
   <main>{body}</main>
   <footer class="footer"><div class="wrap"><span>{html.escape(site['name'])} {html.escape(site['year'])}</span><span><a href="https://accessibility.mit.edu/">Accessibility at MIT</a> · <a href="mailto:{html.escape(site['contact_email'], quote=True)}">Contact organizers</a></span></div></footer>
   <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.nav');
+    menuButton.hidden = false;
+    navigation.classList.add('menu-ready');
+    menuButton.addEventListener('click', () => {{
+      const expanded = menuButton.getAttribute('aria-expanded') !== 'true';
+      menuButton.setAttribute('aria-expanded', String(expanded));
+      navigation.classList.toggle('menu-open', expanded);
+    }});
+    navigation.addEventListener('keydown', (event) => {{
+      if (event.key === 'Escape' && navigation.classList.contains('menu-open')) {{
+        navigation.classList.remove('menu-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.focus();
+      }}
+    }});
     const themeKey = 'lidsconf-theme';
     const button = document.querySelector('.theme-toggle');
     const applyTheme = (theme) => {{

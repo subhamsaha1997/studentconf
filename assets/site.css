@@ -95,3 +95,48 @@ h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; line-height:1.18; color:
   .compact-program th:first-child { width:7rem; }
   .program.compact-program td, .compact-program th { padding:7px 5px; }
 }
+
+/* Separate the conference identity from the primary navigation. */
+.nav {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  gap:10px 20px;
+  padding-block:14px 0;
+}
+.brand { grid-column:1; grid-row:1; min-width:0; }
+.brand img { flex-shrink:0; }
+.brand div { overflow-wrap:anywhere; }
+.nav .theme-toggle {
+  grid-column:2; grid-row:1; margin:0;
+  min-width:44px; min-height:44px;
+}
+.nav .links {
+  grid-column:1 / -1; grid-row:2; width:100%; margin:0;
+  display:flex; flex-wrap:wrap; gap:4px 28px;
+  border-top:1px solid var(--line); padding-top:4px;
+}
+.nav .links a {
+  display:flex; align-items:center; min-height:44px;
+  padding:8px 0; border-bottom:3px solid transparent;
+}
+.nav .links a[aria-current="page"] { border-bottom-color:var(--maroon); }
+.menu-toggle { display:none; }
+.menu-toggle:focus-visible, .theme-toggle:focus-visible {
+  outline:2px solid var(--maroon); outline-offset:3px;
+}
+.speaker, article[id^="talk-"] { scroll-margin-top:160px; }
+@media (max-width:720px) {
+  .nav { grid-template-columns:minmax(0, 1fr) auto auto; padding-block:12px; gap:10px; }
+  .brand { font-size:.9rem; gap:8px; }
+  .brand img { width:40px; height:40px; }
+  .nav .theme-toggle { grid-column:3; }
+  .menu-toggle:not([hidden]) {
+    display:block; grid-column:2; grid-row:1;
+    min-height:44px; padding:8px 10px;
+    border:1px solid var(--line); border-radius:3px;
+    background:var(--paper); color:var(--ink); font:inherit; cursor:pointer;
+  }
+  .nav .links { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 20px; }
+  .nav.menu-ready:not(.menu-open) .links { display:none; }
+  .speaker, article[id^="talk-"] { scroll-margin-top:20px; }
+}

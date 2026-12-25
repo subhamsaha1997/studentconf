@@ -1,28 +1,13 @@
 [
   {
     "speaker": "Babak Hassibi",
-    "title": "Plenary talk title",
-    "abstract": "The plenary abstract will be posted after the program is finalized."
-  },
-  {
-    "speaker": "First student speaker",
-    "title": "First student-talk title",
-    "abstract": "Replace this sample with the approved abstract."
+    "title": "Title to be announced",
+    "abstract": "Abstract to be announced."
   },
   {
     "speaker": "John Langford",
-    "title": "Second plenary talk title",
-    "abstract": "The plenary abstract will be posted after the program is finalized."
-  },
-  {
-    "speaker": "Second student speaker",
-    "title": "Second student-talk title",
-    "abstract": "Replace this sample with the approved abstract."
-  },
-  {
-    "speaker": "Third student speaker",
-    "title": "Third student-talk title",
-    "abstract": "Replace this sample with the approved abstract."
+    "title": "Title to be announced",
+    "abstract": "Abstract to be announced."
   },
   {
     "speaker": "Vivek Borkar",
@@ -31,7 +16,7 @@
   },
   {
     "speaker": "Dylan Foster",
-    "title": "Fourth plenary talk title",
-    "abstract": "The plenary abstract will be posted after the program is finalized."
+    "title": "Title to be announced",
+    "abstract": "Abstract to be announced."
   }
 ]

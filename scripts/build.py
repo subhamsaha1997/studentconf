@@ -55,13 +55,13 @@ def load_program():
             f"program.csv is missing columns: {', '.join(sorted(missing))}"
         )
     for number, row in enumerate(rows, 2):
-        if row["kind"] not in {"talk", "plenary", "panel", "event"}:
+        if row["kind"] not in {"session", "plenary", "panel", "event"}:
             raise ValueError(
-                f"program.csv row {number}: kind must be talk, plenary, panel, or event"
+                f"program.csv row {number}: kind must be session, plenary, panel, or event"
             )
-        if not row["day"] or not row["session"] or not row["start"]:
+        if not row["day"] or not row["start"]:
             raise ValueError(
-                f"program.csv row {number}: day, session, and start are required"
+                f"program.csv row {number}: day and start are required"
             )
     return rows
 
@@ -95,6 +95,22 @@ def required_talk(talks, row):
     if key not in talks:
         raise ValueError(f"No talks.json entry for {key[0]} — {key[1]}")
     return talks[key]
+
+
+def session_talks(rows, talk_list):
+    """Group student talks (talks.json entries with a session) by schedule session."""
+    result = OrderedDict((r["title"], []) for r in rows if r["kind"] == "session")
+    for talk in talk_list:
+        session = talk.get("session")
+        if not session:
+            continue
+        if session not in result:
+            raise ValueError(
+                f"talks.json: {talk['speaker']} has unknown session '{session}'. "
+                f"Use one of: {'; '.join(result)}"
+            )
+        result[session].append(talk)
+    return result
 
 
 def page(site, title, body, active):
@@ -313,45 +329,62 @@ def panel_discussion(site, rows):
     return page(site, "Panel Discussion", body, "panel-discussion.html")
 
 
-def program(site, rows):
+def program(site, rows, by_session):
     days = []
+    has_location = any(row.get("location") for row in rows)
     for day, sessions in grouped(rows).items():
         items = []
-        for session, entries in sessions.items():
-            for r in entries:
-                time = html.escape(r["start"] + (f"–{r['end']}" if r["end"] else ""))
-                speaker = (
-                    f'<strong>{html.escape(r["speaker"])}</strong> — '
-                    if r["speaker"]
-                    else ""
-                )
-                title = (
-                    f'<span class="talk-title">{html.escape(r["title"])}</span>'
-                    if r["title"]
-                    else ""
-                )
-                if r["kind"] == "talk":
-                    target = (
-                        f'abstracts.html#{anchor("talk", r["speaker"], r["title"])}'
+        previous = ""
+        # Keep the CSV's row order: breaks and sessions interleave.
+        for r in (row for row in rows if row["day"] == day):
+            session = r["session"]
+            time = html.escape(r["start"] + (f"–{r['end']}" if r["end"] else ""))
+            speaker = (
+                f'<strong>{html.escape(r["speaker"])}</strong> — '
+                if r["speaker"]
+                else ""
+            )
+            title = (
+                f'<span class="talk-title">{html.escape(r["title"])}</span>'
+                if r["title"]
+                else ""
+            )
+            if r["kind"] == "session":
+                members = by_session[r["title"]]
+                details = title
+                if members:
+                    links = "".join(
+                        f'<li><a href="abstracts.html#{anchor("talk", t["speaker"], t["title"])}">{html.escape(t["speaker"])}</a></li>'
+                        for t in members
                     )
-                    details = f'<a href="{target}" aria-label="Read abstract for {html.escape(r["title"], quote=True)}">{speaker}{title}</a>'
-                elif r["kind"] == "plenary":
-                    target = f'plenary-talks.html#{anchor("plenary", r["speaker"])}'
-                    details = f'<a href="{target}" aria-label="Read plenary details for {html.escape(r["speaker"], quote=True)}">{speaker}{title}</a>'
-                elif r["kind"] == "panel":
-                    details = f'<a href="panel-discussion.html">{speaker}{title or "Panel discussion"}</a>'
-                else:
-                    details = speaker + title
-                session_label = (
-                    f'<span class="schedule-session">{html.escape(session)}</span>'
-                    if r is entries[0] else ""
-                )
-                items.append(
-                    f'<tr><td class="time">{time}</td><td>{session_label}{details}</td></tr>'
-                )
+                    details = (
+                        f'<a href="abstracts.html#{anchor(r["title"])}">{title}</a>'
+                        f'<ul class="session-speakers">{links}</ul>'
+                    )
+            elif r["kind"] == "plenary":
+                target = f'plenary-talks.html#{anchor("plenary", r["speaker"])}'
+                details = f'<a href="{target}" aria-label="Read plenary details for {html.escape(r["speaker"], quote=True)}">{speaker}{title}</a>'
+            elif r["kind"] == "panel":
+                details = f'<a href="panel-discussion.html">{speaker}{title or "Panel discussion"}</a>'
+            else:
+                details = speaker + title
+            session_label = (
+                f'<span class="schedule-session">{html.escape(session)}</span>'
+                if session and session != previous else ""
+            )
+            previous = session
+            location = (
+                f'<td class="location">{html.escape(r.get("location") or "")}</td>'
+                if has_location else ""
+            )
+            items.append(
+                f'<tr><td class="time">{time}</td><td>{session_label}{details}</td>{location}</tr>'
+            )
         table = (
             f'<table class="program compact-program"><caption>{html.escape(day)}</caption>'
-            '<thead><tr><th scope="col">Time</th><th scope="col">Event</th></tr></thead>'
+            '<thead><tr><th scope="col">Time</th><th scope="col">Event</th>'
+            + ('<th scope="col" class="location">Location</th>' if has_location else "")
+            + '</tr></thead>'
             '<tbody>' + "".join(items) + '</tbody></table>'
         )
         days.append(
@@ -367,25 +400,24 @@ def program(site, rows):
     )
 
 
-def abstracts(site, rows, talk_details):
+def abstracts(site, rows, by_session):
     sessions = []
-    for day, day_sessions in grouped(rows).items():
-        for session, entries in day_sessions.items():
-            talks = [r for r in entries if r["kind"] == "talk"]
-            if not talks:
-                continue
-            items = "".join(
-                f'<article id="{anchor("talk", r["speaker"], r["title"])}"><h3>{html.escape(r["title"])}</h3><p class="muted">{html.escape(r["speaker"])} · {html.escape(day)}</p><p>{text(required_talk(talk_details, r)["abstract"] or "Abstract to be announced.")}</p></article>'
-                for r in talks
-            )
-            sessions.append(
-                f'<section class="section"><h2>{html.escape(session)}</h2>{items}</section>'
-            )
+    for row in (r for r in rows if r["kind"] == "session"):
+        members = by_session[row["title"]]
+        if not members:
+            continue
+        items = "".join(
+            f'<article id="{anchor("talk", t["speaker"], t["title"])}"><h3>{html.escape(t["title"])}</h3><p class="muted">{html.escape(t["speaker"])}</p><p>{text(t["abstract"] or "Abstract to be announced.")}</p></article>'
+            for t in members
+        )
+        sessions.append(
+            f'<section class="section" id="{anchor(row["title"])}"><h2>{html.escape(row["title"])}</h2><p class="muted">{html.escape(row["day"])} · {html.escape(row["start"])}–{html.escape(row["end"])}</p>{items}</section>'
+        )
     return page(
         site,
         "Student Talks",
-        '<div class="wrap"><div class="eyebrow">Conference program</div><h1>Student talks</h1><p class="lead">Abstracts are linked to the published schedule by speaker name and talk title.</p>'
-        + "".join(sessions)
+        '<div class="wrap"><div class="eyebrow">Conference program</div><h1>Student talks</h1><p class="lead">Talks are grouped by session, in schedule order.</p>'
+        + ("".join(sessions) or '<p class="muted">Student talks will be announced.</p>')
         + "</div>",
         "abstracts.html",
     )
@@ -433,12 +465,13 @@ def main():
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "assets", DIST / "assets")
+    by_session = session_talks(rows, talk_list)
     pages = {
         "index.html": home(site, speaker_list, organizers, news),
-        "program.html": program(site, rows),
+        "program.html": program(site, rows, by_session),
         "plenary-talks.html": talks(site, speakers, rows, talk_details),
         "panel-discussion.html": panel_discussion(site, rows),
-        "abstracts.html": abstracts(site, rows, talk_details),
+        "abstracts.html": abstracts(site, rows, by_session),
     }
     for name, output in pages.items():
         (DIST / name).write_text(output, encoding="utf-8")

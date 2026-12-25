@@ -140,3 +140,8 @@ h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; line-height:1.18; color:
   .nav.menu-ready:not(.menu-open) .links { display:none; }
   .speaker, article[id^="talk-"] { scroll-margin-top:20px; }
 }
+.compact-program th.location { width:8rem; }
+@media (max-width:480px) { .compact-program th.location { width:5rem; } }
+.session-speakers { display:flex; flex-wrap:wrap; gap:2px 16px; list-style:none; margin:4px 0 0; padding:0; font-size:.92rem; }
+section[id^="student-session-"] { scroll-margin-top:160px; }
+@media (max-width:720px) { section[id^="student-session-"] { scroll-margin-top:20px; } }
